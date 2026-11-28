@@ -7,7 +7,8 @@ Cała aplikacja to jeden plik `index.html`. Działa w przeglądarce, bez instala
 ## Co zawiera
 
 - **Pytania**: 145 zadań testowych z wyjaśnieniami ze wszystkich jednostek ROL.10.1–ROL.10.6
-- **Egzamin próbny**: 40 losowych pytań, 60 minut, próg 20 punktów
+- **Egzamin pisemny**: 40 losowych pytań, 60 minut, próg 20 punktów
+- **Egzamin praktyczny**: 4 pełne arkusze po sześć rezultatów, 180 minut, próg 75%
 - **Obliczenia**: 12 typów zadań z części praktycznej z losowymi danymi i rozwiązaniem krok po kroku
 - **Harmonogramy**: układanie kolejności zabiegów w technologii uprawy
 - **Fiszki**: wzory, normy i terminy
