@@ -112,6 +112,9 @@ td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-
 .muted{color:var(--muted)} .small{font-size:.9rem}
 @media (max-width:520px){h1{font-size:1.55rem}.card{padding:16px}.prog{grid-template-columns:1fr auto}.prog .track{grid-column:1/-1;order:3}.sticky{top:128px}}
 @media (prefers-reduced-motion:no-preference){.track i{transition:width .3s}}
+#inst{margin-left:auto;padding:6px 12px;font-size:.9rem}
+#instHelp{order:5;flex-basis:100%;font-size:.9rem;max-width:70ch}
+@media (max-width:520px){nav{order:2}#inst{order:1;padding:3px 10px;font-size:.85rem}}
 </style>
 </head>
 <body>
@@ -120,7 +123,8 @@ td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-
   <nav id="nav">
     <a href="#start">Start</a><a href="#test">Pytania</a><a href="#egzamin">Egzamin pisemny</a><a href="#praktyczny">Egzamin praktyczny</a><a href="#praktyka">Obliczenia</a><a href="#harmonogram">Harmonogramy</a><a href="#fiszki">Fiszki</a><a href="#zrodla">Źródła</a>
   </nav>
-  <button class="btn pri" id="inst" style="margin-left:auto;padding:6px 12px;font-size:.9rem" hidden>Zainstaluj aplikację</button>
+  <button class="btn pri" id="inst">Zainstaluj aplikację</button>
+  <p id="instHelp" role="status" hidden></p>
 </div></header>
 <main id="app"></main>
 <script>
@@ -761,10 +765,19 @@ window.addEventListener("hashchange",route);route();
 <script>
 /* Instalacja na telefonie i komputerze, praca offline */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
-(function(){const b=document.getElementById("inst");let ev=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;b.hidden=false;});
-b.onclick=()=>{if(!ev)return;ev.prompt();ev=null;b.hidden=true;};
-window.addEventListener("appinstalled",()=>{b.hidden=true;});})();
+// Przycisk jest widoczny zawsze. Gdy przeglądarka pozwala, otwiera okno instalacji; gdy nie, pokazuje instrukcję.
+(function(){const b=document.getElementById("inst"),help=document.getElementById("instHelp");let ev=null;
+if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){b.hidden=true;return;}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;});
+window.addEventListener("appinstalled",()=>{b.hidden=true;help.hidden=true;});
+window.addEventListener("hashchange",()=>{help.hidden=true;});
+b.onclick=()=>{if(ev){ev.prompt();ev=null;return;}
+  const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);let t;
+  if(location.protocol!=="https:")t="Instalacja działa tylko ze strony https://berechowskab-sketch.github.io/Trener-Rol-10/ — otwórz ten adres w przeglądarce.";
+  else if(ios)t="iPhone i iPad: otwórz tę stronę w Safari, dotknij przycisku „Udostępnij” (kwadrat ze strzałką w górę), a potem wybierz „Do ekranu początkowego”.";
+  else if(/Android/.test(ua))t="Otwórz menu przeglądarki (trzy kropki w rogu ekranu) i wybierz „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”. Jeśli trener jest już zainstalowany, jego ikona jest wśród aplikacji w telefonie.";
+  else t="Kliknij ikonę instalacji po prawej stronie paska adresu albo otwórz menu przeglądarki i wybierz pozycję „Zainstaluj”. Działa to w Chrome i Edge.";
+  help.textContent=t;help.hidden=!help.hidden;};})();
 </script>
 </body>
 </html>
