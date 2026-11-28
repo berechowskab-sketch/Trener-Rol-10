@@ -86,6 +86,7 @@ td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-
 .fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .field{display:flex;flex-direction:column;gap:4px;font-size:.92rem}
 .field .in{display:flex;gap:8px;align-items:center}
+.field select{width:auto!important;max-width:100%}
 .field input,.field select{font:500 1rem var(--mono);width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .field.ok input,.field.ok select{border-color:var(--good);background:var(--good-bg)}
 .field.no input,.field.no select{border-color:var(--bad);background:var(--bad-bg)}
@@ -104,7 +105,7 @@ td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-
 .fc small{color:var(--muted)}
 .src{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:75ch}
 .muted{color:var(--muted)} .small{font-size:.9rem}
-@media (max-width:520px){h1{font-size:1.55rem}.card{padding:16px}.prog{grid-template-columns:1fr auto}.prog .track{grid-column:1/-1;order:3}.sticky{top:96px}}
+@media (max-width:520px){h1{font-size:1.55rem}.card{padding:16px}.prog{grid-template-columns:1fr auto}.prog .track{grid-column:1/-1;order:3}.sticky{top:128px}}
 @media (prefers-reduced-motion:no-preference){.track i{transition:width .3s}}
 </style>
 </head>
@@ -112,7 +113,7 @@ td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-
 <header><div class="bar">
   <a class="brand" href="#start"><i></i>Trener ROL.10</a>
   <nav id="nav">
-    <a href="#start">Start</a><a href="#test">Pytania</a><a href="#egzamin">Egzamin próbny</a><a href="#praktyka">Obliczenia</a><a href="#harmonogram">Harmonogramy</a><a href="#fiszki">Fiszki</a><a href="#zrodla">Źródła</a>
+    <a href="#start">Start</a><a href="#test">Pytania</a><a href="#egzamin">Egzamin pisemny</a><a href="#praktyczny">Egzamin praktyczny</a><a href="#praktyka">Obliczenia</a><a href="#harmonogram">Harmonogramy</a><a href="#fiszki">Fiszki</a><a href="#zrodla">Źródła</a>
   </nav>
 </div></header>
 <main id="app"></main>
@@ -321,6 +322,8 @@ const H=[
 {n:"Burak cukrowy w uprawie tradycyjnej",s:["Podorywka po zbiorze przedplonu zbożowego","Wywóz obornika oraz nawozów P i K jesienią","Orka przedzimowa","Wiosenne włókowanie","Przedsiewna dawka azotu i uprawa agregatem","Siew punktowy w pierwszej połowie kwietnia","Zwalczanie chwastów herbicydami w dawkach dzielonych po wschodach","Opryski fungicydem przeciw chwościkowi latem","Zbiór kombajnem jesienią","Okrycie pryzmy korzeni przed mrozem"]},
 {n:"Kukurydza na kiszonkę",s:["Podorywka po przedplonie","Obornik i orka przedzimowa","Wiosenne włókowanie lub bronowanie","Nawożenie mineralne i uprawa agregatem","Siew punktowy na przełomie kwietnia i maja","Zwalczanie chwastów herbicydem w fazie 2–6 liści","Zbiór sieczkarnią przy 30–35% suchej masy","Ugniatanie zielonki w silosie","Szczelne okrycie pryzmy folią"]},
 {n:"Ziemniak jadalny",s:["Podorywka po przedplonie zbożowym","Obornik jesienią i orka przedzimowa","Wiosenne bronowanie i uprawa kultywatorem","Sadzenie w drugiej połowie kwietnia","Formowanie redlin i pielęgnacja mechaniczna do wschodów","Ochrona przed zarazą ziemniaka i stonką w czasie wegetacji","Niszczenie łęcin 2–3 tygodnie przed zbiorem","Zbiór kombajnem","Osuszanie i sortowanie bulw przed przechowywaniem"]},
+{n:"Rzepak ozimy po jęczmieniu",s:["Uprawki pożniwne po zbiorze jęczmienia","Aplikacja gnojowicy oraz wysiew nawozów P i K","Orka siewna z wałem","Uprawa przedsiewna agregatem","Siew w drugiej połowie sierpnia","Zwalczanie chwastów herbicydem bezpośrednio po siewie","Jesienny zabieg fungicydem i regulatorem wzrostu w fazie 4–6 liści","Pierwsza dawka azotu wiosną przed ruszeniem wegetacji","Zwalczanie słodyszka rzepakowego w fazie pąkowania","Fungicyd w fazie opadania płatków","Zbiór jednoetapowy kombajnem w dojrzałości pełnej"]},
+{n:"Mieszanka gorzowska na kiszonkę",s:["Uprawki pożniwne po zbiorze pszenicy ozimej","Nawożenie gnojówką i orka siewna","Uprawa przedsiewna i siew mieszanki pod koniec sierpnia","Wiosenna dawka azotu po ruszeniu wegetacji","Koszenie pierwszego pokosu w maju","Podsuszenie i zgrabienie zielonki w wały","Zbiór zielonki sieczkarnią z podbieraczem","Ugniatanie zielonki w silosie","Szczelne okrycie pryzmy folią"]},
 {n:"Sianokiszonka w belach",s:["Koszenie na początku kłoszenia traw","Przetrząsanie i podsuszanie pokosu do 40–55% suchej masy","Zgrabianie w wały","Zbiór prasą zwijającą","Owijanie bel folią w ciągu 2 godzin","Składowanie bel na wyrównanym placu"]}
 ];
 
@@ -420,17 +423,122 @@ const GEN=[
   fields:[{l:"Wymagana pojemność",u:"m³",v:V,d:1},{l:"Obecny zbiornik wystarczy?",c:tn(z>=V)}],
   steps:[`Pojemność: <code>${n} × ${f(m,1)} × 6 = ${f(V,1)} m³</code>`,`Zbiornik ${z} m³ ${z>=V?"wystarczy":"jest za mały"}.`]};}}
 ];
+
+/* ---------- ARKUSZE PRÓBNE CZĘŚCI PRAKTYCZNEJ ---------- */
+const shf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const NIED=[["Rośliny są jasnozielone, najstarsze liście żółkną i zasychają","azot"],["Liście i łodygi młodych roślin przebarwiają się na fioletowo-purpurowo","fosfor"],["Brzegi starszych liści żółkną, potem brązowieją i zasychają","potas"],["Na starszych liściach widać jasne smugi między nerwami, nerwy pozostają zielone","magnez"]];
+const hs=n=>H.find(x=>x.n===n).s;
+const SC=[
+{id:"tucz",n:"Tuczniki i kukurydza na CCM",make(){
+  const st=pick([100,150,200,250]),up=ri(4,12),na=pick([25,30,35]),r=st*3,sp=r-up,ha=Math.ceil(sp/na);
+  const N=ri(130,160,10),P=ri(60,80,10),K=ri(190,220,10),ob=pick([20,25,30]);
+  const oN=ob*4.7*.3,oP=ob*2.8*.2,oK=ob*6.5*.6,nN=N-oN,nP=P-oP,nK=K-oK,mN=nN/46*100,mP=nP/46*100,mK=nK/60*100;
+  const d1=ri(50,60),a1=ri(18,22)/10,d2=ri(45,55),a2=ri(28,32)/10,pt=d1*a1+d2*a2;
+  const m=ri(110,122),c=pick([6.4,6.8,7.2]),w=ri(240,300,10),ps=ri(270,330,10),wt=ri(8,18),kp=ri(40,80),pr=m*c,kb=w+ps+wt,nb=pr-kb,dc=nb-kp,nd=shf(NIED);
+  return{intro:`<p>Gospodarstwo specjalizuje się w tuczu świń. Tuczarnia mieści <b>${st} warchlaków</b> w jednym cyklu, w roku prowadzi się <b>3 cykle</b>. Podstawą żywienia jest kiszonka z kolb kukurydzy (CCM) z własnej uprawy. Wykonaj kolejno polecenia i wypełnij tabele.</p>`,
+  parts:[
+  {t:"Produkcja, sprzedaż i powierzchnia kukurydzy",text:`<p>W roku padło ${up} sztuk. Z 1 ha kukurydzy na CCM można wyżywić ${na} tuczników. Powierzchnię oblicz dla tuczników sprzedanych i zaokrąglij w górę do pełnych hektarów.</p>`,
+   fields:[{l:"Warchlaki wstawione w roku",u:"szt.",v:r,d:0,x:1},{l:"Tuczniki sprzedane w roku",u:"szt.",v:sp,d:0,x:1},{l:"Powierzchnia kukurydzy",u:"ha",v:ha,d:0,x:1}],
+   steps:[`<code>${st} × 3 = ${r} szt.</code>`,`<code>${r} − ${up} = ${sp} szt.</code>`,`<code>${sp} ÷ ${na} = ${f(sp/na,2)}</code>, czyli <code>${ha} ha</code>`]},
+  {t:"Potrzeby nawozowe kukurydzy na 1 ha",text:`<p>Pod kukurydzę zastosowano ${ob} t/ha obornika.</p><div class="scroll"><table><tr><th>Składnik</th><th class="n">Wymagania pokarmowe [kg/ha]</th><th class="n">W 1 t obornika [kg]</th><th class="n">Wykorzystanie</th></tr><tr><td>N</td><td class="n">${N}</td><td class="n">4,7</td><td class="n">30%</td></tr><tr><td>P₂O₅</td><td class="n">${P}</td><td class="n">2,8</td><td class="n">20%</td></tr><tr><td>K₂O</td><td class="n">${K}</td><td class="n">6,5</td><td class="n">60%</td></tr></table></div>`,
+   fields:[{l:"N z nawozów mineralnych",u:"kg/ha",v:nN,d:1},{l:"P₂O₅ z nawozów mineralnych",u:"kg/ha",v:nP,d:1},{l:"K₂O z nawozów mineralnych",u:"kg/ha",v:nK,d:1}],
+   steps:[`Z obornika: N <code>${ob} × 4,7 × 0,3 = ${f(oN,1)}</code>, P₂O₅ <code>${ob} × 2,8 × 0,2 = ${f(oP,1)}</code>, K₂O <code>${ob} × 6,5 × 0,6 = ${f(oK,1)} kg/ha</code>`,`Niedobór: <code>${N} − ${f(oN,1)} = ${f(nN,1)}</code>, <code>${P} − ${f(oP,1)} = ${f(nP,1)}</code>, <code>${K} − ${f(oK,1)} = ${f(nK,1)} kg/ha</code>`]},
+  {t:"Nawozy mineralne w masie towarowej",text:`<p>Dostępne nawozy: mocznik (46% N), superfosfat potrójny (46% P₂O₅), sól potasowa (60% K₂O). Podaj masę na 1 ha i na całą powierzchnię kukurydzy.</p>`,
+   fields:[{l:"Mocznik na 1 ha",u:"kg",v:mN,d:0},{l:"Superfosfat potrójny na 1 ha",u:"kg",v:mP,d:0},{l:"Sól potasowa na 1 ha",u:"kg",v:mK,d:0},{l:"Mocznik na całą powierzchnię",u:"kg",v:mN*ha,d:0},{l:"Superfosfat na całą powierzchnię",u:"kg",v:mP*ha,d:0},{l:"Sól potasowa na całą powierzchnię",u:"kg",v:mK*ha,d:0}],
+   steps:[`<code>${f(nN,1)} ÷ 46 × 100 = ${f(mN,0)}</code>, <code>${f(nP,1)} ÷ 46 × 100 = ${f(mP,0)}</code>, <code>${f(nK,1)} ÷ 60 × 100 = ${f(mK,0)} kg/ha</code>`,`Razy ${ha} ha: <code>${f(mN*ha,0)}</code>, <code>${f(mP*ha,0)}</code>, <code>${f(mK*ha,0)} kg</code>`]},
+  {t:"Objawy niedoboru składników pokarmowych",text:`<p>Do każdego opisu wyglądu roślin kukurydzy dobierz składnik, którego brakuje.</p>`,
+   fields:nd.map(x=>({l:x[0],c:x[1],o:["azot","fosfor","potas","magnez"]})),steps:nd.map(x=>`${x[0]}: <b>${x[1]}</b>`)},
+  {t:"Zapotrzebowanie na mieszankę treściwą",text:`<div class="scroll"><table><tr><th>Okres tuczu</th><th class="n">Dni</th><th class="n">Dawka dzienna [kg]</th></tr><tr><td>30–70 kg</td><td class="n">${d1}</td><td class="n">${f(a1,1)}</td></tr><tr><td>70–110 kg</td><td class="n">${d2}</td><td class="n">${f(a2,1)}</td></tr></table></div><p>Oblicz zużycie na 1 tucznika, na jeden cykl (${st} szt.) i na rok.</p>`,
+   fields:[{l:"Na 1 tucznika",u:"kg",v:pt,d:1},{l:"Na jeden cykl",u:"t",v:pt*st/1000,d:2},{l:"Na rok (3 cykle)",u:"t",v:pt*st*3/1000,d:2}],
+   steps:[`<code>${d1} × ${f(a1,1)} + ${d2} × ${f(a2,1)} = ${f(pt,1)} kg</code>`,`<code>${f(pt,1)} × ${st} = ${f(pt*st/1000,2)} t</code>`,`<code>× 3 = ${f(pt*st*3/1000,2)} t</code>`]},
+  {t:"Nadwyżka bezpośrednia i dochód na 1 tucznika",text:`<p>Tucznik o masie ${m} kg sprzedany po ${f(c,2)} zł/kg. Koszty: warchlak ${w} zł, pasze ${ps} zł, weterynaria ${wt} zł, koszty pośrednie ${kp} zł.</p>`,
+   fields:[{l:"Wartość produkcji",u:"zł",v:pr,d:2},{l:"Koszty bezpośrednie",u:"zł",v:kb,d:2},{l:"Nadwyżka bezpośrednia",u:"zł",v:nb,d:2},{l:"Dochód rolniczy netto",u:"zł",v:dc,d:2}],
+   steps:[`<code>${m} × ${f(c,2)} = ${f(pr,2)} zł</code>`,`<code>${w} + ${ps} + ${wt} = ${kb} zł</code>`,`<code>${f(pr,2)} − ${kb} = ${f(nb,2)} zł</code>`,`<code>${f(nb,2)} − ${kp} = ${f(dc,2)} zł</code>`]}]};}},
+{id:"mleko",n:"Stado krów mlecznych",make(){
+  const n=pick([30,40,50,60]),m=pick([550,600,650]),ob=pick([14,16,18]),ml=ob+pick([8,10,12,14]);
+  const be={550:33.3,600:35.5,650:37.7}[m],bb={550:400,600:430,650:460}[m],E=be+ml*3.17,B=bb+ml*85,sm=.025*m+.1*ml,mt=(ml-ob)/2;
+  const a=ri(22,28),b=ri(8,14),dE=a*2.1+b*2.4+mt*7,od=(dE-E)/E*100,dni=pick([180,190,200,210]);
+  const A=n*dni*a/1000*1.3,Bq=n*dni*b/1000*1.1,C=n*dni*mt/1000*1.05;
+  const p=ri(240,400,20),ok=ri(12,26,2),dl=pick([150,155,160,165,170]),sz=pick([100,105,110,115,120]),t=ri(4,24),wl=ri(60,90,5),x=p/ok;
+  const bk=pick([60,80,120,150]),ks=pick([250,350,450,500]),tm=pick([4,6,8,10,12]),kar=Math.random()<.5,O=["spełnia","nie spełnia"];
+  return{intro:`<p>Gospodarstwo utrzymuje <b>${n} krów mlecznych</b> o średniej masie ciała <b>${m} kg</b> w oborze uwięziowej. Średnia dzienna wydajność wynosi <b>${ml} kg mleka</b> o zawartości 4% tłuszczu. Zaplanuj żywienie zimowe i oceń warunki produkcji.</p>`,
+  parts:[
+  {t:"Dzienne zapotrzebowanie krowy",text:`<div class="scroll"><table><tr><th>Zapotrzebowanie</th><th class="n">Energia [MJ NEL]</th><th class="n">Białko [g]</th></tr><tr><td>Bytowe, krowa ${m} kg</td><td class="n">${f(be,1)}</td><td class="n">${bb}</td></tr><tr><td>Na 1 kg mleka 4% tł.</td><td class="n">3,17</td><td class="n">85</td></tr></table></div><p>Suchą masę oblicz ze wzoru <code>0,025 × masa ciała + 0,1 × mleko</code>.</p>`,
+   fields:[{l:"Energia ogółem",u:"MJ NEL",v:E,d:1},{l:"Białko ogółem",u:"g",v:B,d:0},{l:"Pobranie suchej masy",u:"kg",v:sm,d:1}],
+   steps:[`<code>${f(be,1)} + ${ml} × 3,17 = ${f(E,1)} MJ</code>`,`<code>${bb} + ${ml} × 85 = ${f(B,0)} g</code>`,`<code>0,025 × ${m} + 0,1 × ${ml} = ${f(sm,1)} kg</code>`]},
+  {t:"Mieszanka treściwa w dawce",text:`<p>Pasze objętościowe pokrywają produkcję ${ob} kg mleka. Na każde 2 kg mleka ponad tę ilość podaje się 1 kg mieszanki.</p>`,
+   fields:[{l:"Mieszanka treściwa",u:"kg/dzień",v:mt,d:1}],steps:[`<code>(${ml} − ${ob}) ÷ 2 = ${f(mt,1)} kg</code>`]},
+  {t:"Zbilansowanie dawki pod względem energii",text:`<div class="scroll"><table><tr><th>Pasza</th><th class="n">Dawka [kg]</th><th class="n">Energia w 1 kg [MJ NEL]</th></tr><tr><td>Kiszonka z kukurydzy</td><td class="n">${a}</td><td class="n">2,1</td></tr><tr><td>Sianokiszonka</td><td class="n">${b}</td><td class="n">2,4</td></tr><tr><td>Mieszanka treściwa</td><td class="n">z poprzedniej tabeli</td><td class="n">7,0</td></tr></table></div><p>Dawka jest zbilansowana, gdy odchylenie od normy nie przekracza ±10%.</p>`,
+   fields:[{l:"Energia w dawce",u:"MJ NEL",v:dE,d:1},{l:"Odchylenie od normy",u:"%",v:od,d:1},{l:"Dawka zbilansowana?",c:tn(Math.abs(od)<=10)}],
+   steps:[`<code>${a} × 2,1 + ${b} × 2,4 + ${f(mt,1)} × 7,0 = ${f(dE,1)} MJ</code>`,`<code>(${f(dE,1)} − ${f(E,1)}) ÷ ${f(E,1)} × 100 = ${f(od,1)}%</code>, czyli ${tn(Math.abs(od)<=10)}`]},
+  {t:"Preliminarz pasz na okres zimowy",text:`<p>Żywienie zimowe trwa ${dni} dni. Rezerwy: kiszonka z kukurydzy 30%, sianokiszonka 10%, mieszanka treściwa 5%. Wyniki podaj w tonach dla całego stada.</p>`,
+   fields:[{l:"Kiszonka z kukurydzy",u:"t",v:A,d:1},{l:"Sianokiszonka",u:"t",v:Bq,d:1},{l:"Mieszanka treściwa",u:"t",v:C,d:1}],
+   steps:[`<code>${a} × ${n} × ${dni} × 1,30 = ${f(A,1)} t</code>`,`<code>${b} × ${n} × ${dni} × 1,10 = ${f(Bq,1)} t</code>`,`<code>${f(mt,1)} × ${n} × ${dni} × 1,05 = ${f(C,1)} t</code>`]},
+  {t:"Ocena dobrostanu w oborze",text:`<div class="scroll"><table><tr><th>Parametr</th><th>Stan w oborze</th><th>Norma</th></tr><tr><td>Okna i podłoga</td><td>okna ${ok} m², podłoga ${p} m²</td><td>nie mniej niż 1:18</td></tr><tr><td>Stanowisko</td><td>${dl} × ${sz} cm</td><td>co najmniej 160 × 110 cm</td></tr><tr><td>Temperatura</td><td>${t}°C</td><td>8–16°C</td></tr><tr><td>Wilgotność</td><td>${wl}%</td><td>do 80%</td></tr></table></div>`,
+   fields:[{l:"Stosunek okien do podłogi, 1 do",u:"",v:x,d:1},{l:"Oświetlenie zgodne z normą?",c:tn(x<=18)},{l:"Stanowisko zgodne z normą?",c:tn(dl>=160&&sz>=110)},{l:"Temperatura zgodna z normą?",c:tn(t>=8&&t<=16)},{l:"Wilgotność zgodna z normą?",c:tn(wl<=80)}],
+   steps:[`<code>${p} ÷ ${ok} = ${f(x,1)}</code>, czyli 1:${f(x,1)}: ${tn(x<=18)}`,`Stanowisko ${tn(dl>=160&&sz>=110)}, temperatura ${tn(t>=8&&t<=16)}, wilgotność ${tn(wl<=80)}`]},
+  {t:"Ocena mleka pod kątem skupu",text:`<p>Mleko jest odbierane codziennie. Oceń z pamięci, czy każda cecha spełnia wymagania dla mleka surowego.</p>`,
+   fields:[{l:`Drobnoustroje: ${bk} tys. w 1 ml`,c:O[bk<=100?0:1],o:O},{l:`Komórki somatyczne: ${ks} tys. w 1 ml`,c:O[ks<=400?0:1],o:O},{l:`Temperatura po schłodzeniu: ${tm}°C`,c:O[tm<=8?0:1],o:O},{l:kar?"Mleko od krowy w okresie karencji po antybiotyku":"Mleko od krów zdrowych, po upływie karencji leków",c:O[kar?1:0],o:O}],
+   steps:[`Limit drobnoustrojów: 100 tys. w 1 ml`,`Limit komórek somatycznych: 400 tys. w 1 ml`,`Przy odbiorze codziennym mleko schładza się do 8°C`,`Mleka z okresu karencji nie wolno oddawać do skupu`]}]};}},
+{id:"rzepak",n:"Rzepak ozimy po jęczmieniu",make(){
+  const go=pick([30,40,50,60]),ud=pick([10,15,20,25]),ha=go*ud/100,mtn=ri(45,60)/10,obs=pick([40,45,50,55,60]),k=ri(90,96),nw=mtn*obs/k,pl=pick([3.5,4,4.5]),g=pick([20,25,30]),hu=pick([20,30]);
+  const rN=pl*50,rP=pl*24,rK=pl*40,gN=g*3.4*.5,gP=g*2*.4,gK=g*3.7*.8,nN=rN-gN-hu,nP=rP-gP,nK=rK-gK,fp=pick([40,46]);
+  const mN=nN/34*100,mP=nP/fp*100,mK=nK/60*100,h1=pick([1.5,2,2.5]),f1=pick([.6,.8,1]),i1=pick([.1,.15,.2]),W=pick([200,250,300]);
+  const cN=ri(1500,1900,50),cP=ri(2200,2800,50),cK=ri(1900,2500,50),ch=ri(90,140,10),cf=ri(120,180,10),ci=ri(200,300,10);
+  const kn=(mN*cN+mP*cP+mK*cK)/1000,ks=h1*ch+f1*cf+i1*ci;
+  return{intro:`<p>Gospodarstwo ma <b>${go} ha gruntów ornych</b>. Rzepak ozimy zajmie <b>${ud}%</b> tej powierzchni, po jęczmieniu ozimym. Planowany plon nasion to <b>${f(pl,1)} t/ha</b>. Zaplanuj technologię uprawy od zbioru przedplonu do zbioru nasion.</p>`,
+  parts:[
+  {t:"Parametry agrotechniczne",text:`<p>MTN ${f(mtn,1)} g, obsada ${obs} roślin na 1 m², zdolność kiełkowania ${k}%. Normę oblicz ze wzoru <code>MTN × obsada ÷ zdolność kiełkowania</code>.</p>`,
+   fields:[{l:"Powierzchnia uprawy",u:"ha",v:ha,d:1},{l:"Norma wysiewu",u:"kg/ha",v:nw,d:2},{l:"Nasiona na całą powierzchnię",u:"kg",v:nw*ha,d:1}],
+   steps:[`<code>${go} × ${ud}% = ${f(ha,1)} ha</code>`,`<code>${f(mtn,1)} × ${obs} ÷ ${k} = ${f(nw,2)} kg/ha</code>`,`<code>${f(nw,2)} × ${f(ha,1)} = ${f(nw*ha,1)} kg</code>`]},
+  {t:"Wymagania pokarmowe i potrzeby nawozowe na 1 ha",text:`<p>Zastosowano ${g} m³/ha gnojowicy bydlęcej. Z próchnicy glebowej rośliny pobiorą ${hu} kg N/ha. Azot mineralny dzieli się na dwie dawki: 60% i 40%.</p><div class="scroll"><table><tr><th>Składnik</th><th class="n">Pobranie na 1 t nasion [kg]</th><th class="n">W 1 m³ gnojowicy [kg]</th><th class="n">Wykorzystanie</th></tr><tr><td>N</td><td class="n">50</td><td class="n">3,4</td><td class="n">50%</td></tr><tr><td>P₂O₅</td><td class="n">24</td><td class="n">2,0</td><td class="n">40%</td></tr><tr><td>K₂O</td><td class="n">40</td><td class="n">3,7</td><td class="n">80%</td></tr></table></div>`,
+   fields:[{l:"N z nawozów mineralnych",u:"kg/ha",v:nN,d:1},{l:"P₂O₅ z nawozów mineralnych",u:"kg/ha",v:nP,d:1},{l:"K₂O z nawozów mineralnych",u:"kg/ha",v:nK,d:1},{l:"Pierwsza dawka azotu",u:"kg N/ha",v:nN*.6,d:1},{l:"Druga dawka azotu",u:"kg N/ha",v:nN*.4,d:1}],
+   steps:[`Wymagania: <code>${f(pl,1)} × 50 = ${f(rN,0)}</code>, <code>× 24 = ${f(rP,0)}</code>, <code>× 40 = ${f(rK,0)} kg/ha</code>`,`Z gnojowicy: N <code>${g} × 3,4 × 0,5 = ${f(gN,1)}</code>, P₂O₅ <code>${g} × 2,0 × 0,4 = ${f(gP,1)}</code>, K₂O <code>${g} × 3,7 × 0,8 = ${f(gK,1)}</code>`,`N: <code>${f(rN,0)} − ${f(gN,1)} − ${hu} = ${f(nN,1)}</code>, P₂O₅ <code>${f(rP,0)} − ${f(gP,1)} = ${f(nP,1)}</code>, K₂O <code>${f(rK,0)} − ${f(gK,1)} = ${f(nK,1)} kg/ha</code>`,`Dawki azotu: <code>${f(nN*.6,1)}</code> i <code>${f(nN*.4,1)} kg/ha</code>`]},
+  {t:"Nawozy mineralne w masie towarowej",text:`<p>Dostępne nawozy: saletra amonowa (34% N), superfosfat (${fp}% P₂O₅), sól potasowa (60% K₂O).</p>`,
+   fields:[{l:"Saletra amonowa na 1 ha",u:"kg",v:mN,d:0},{l:"Superfosfat na 1 ha",u:"kg",v:mP,d:0},{l:"Sól potasowa na 1 ha",u:"kg",v:mK,d:0},{l:"Saletra na całą powierzchnię",u:"kg",v:mN*ha,d:0},{l:"Superfosfat na całą powierzchnię",u:"kg",v:mP*ha,d:0},{l:"Sól potasowa na całą powierzchnię",u:"kg",v:mK*ha,d:0}],
+   steps:[`<code>${f(nN,1)} ÷ 34 × 100 = ${f(mN,0)}</code>, <code>${f(nP,1)} ÷ ${fp} × 100 = ${f(mP,0)}</code>, <code>${f(nK,1)} ÷ 60 × 100 = ${f(mK,0)} kg/ha</code>`,`Razy ${f(ha,1)} ha: <code>${f(mN*ha,0)}</code>, <code>${f(mP*ha,0)}</code>, <code>${f(mK*ha,0)} kg</code>`]},
+  {t:"Środki ochrony roślin",text:`<p>Dawki: herbicyd ${f(h1,1)} l/ha, fungicyd ${f(f1,1)} l/ha, insektycyd ${f(i1,2)} l/ha. Zużycie cieczy roboczej wynosi ${W} l/ha. Stężenie oblicz jako dawkę środka podzieloną przez ilość cieczy.</p>`,
+   fields:[{l:"Herbicyd na całą powierzchnię",u:"l",v:h1*ha,d:2},{l:"Fungicyd na całą powierzchnię",u:"l",v:f1*ha,d:2},{l:"Insektycyd na całą powierzchnię",u:"l",v:i1*ha,d:2},{l:"Stężenie cieczy roboczej herbicydu",u:"%",v:h1/W*100,d:2}],
+   steps:[`<code>${f(h1,1)} × ${f(ha,1)} = ${f(h1*ha,2)} l</code>, <code>${f(f1,1)} × ${f(ha,1)} = ${f(f1*ha,2)} l</code>, <code>${f(i1,2)} × ${f(ha,1)} = ${f(i1*ha,2)} l</code>`,`<code>${f(h1,1)} ÷ ${W} × 100 = ${f(h1/W*100,2)}%</code>`]},
+  {t:"Harmonogram technologii uprawy",text:`<p>Ustaw prace i zabiegi w kolejności wykonania.</p>`,ord:hs("Rzepak ozimy po jęczmieniu")},
+  {t:"Koszty nawozów i środków ochrony roślin",text:`<p>Ceny: saletra ${cN} zł/t, superfosfat ${cP} zł/t, sól potasowa ${cK} zł/t, herbicyd ${ch} zł/l, fungicyd ${cf} zł/l, insektycyd ${ci} zł/l.</p>`,
+   fields:[{l:"Nawozy mineralne",u:"zł/ha",v:kn,d:2},{l:"Środki ochrony roślin",u:"zł/ha",v:ks,d:2},{l:"Razem na 1 ha",u:"zł",v:kn+ks,d:2},{l:"Razem na całą powierzchnię",u:"zł",v:(kn+ks)*ha,d:2}],
+   steps:[`Nawozy: <code>(${f(mN,0)} × ${cN} + ${f(mP,0)} × ${cP} + ${f(mK,0)} × ${cK}) ÷ 1000 = ${f(kn,2)} zł/ha</code>`,`Środki: <code>${f(h1,1)} × ${ch} + ${f(f1,1)} × ${cf} + ${f(i1,2)} × ${ci} = ${f(ks,2)} zł/ha</code>`,`Razem <code>${f(kn+ks,2)} zł/ha</code>, na ${f(ha,1)} ha <code>${f((kn+ks)*ha,2)} zł</code>`]}]};}},
+{id:"gorz",n:"Mieszanka gorzowska dla stada mlecznego",make(){
+  const n=pick([100,120,150,180,200]),pp=pick([15,20,25]),nw=pick([50,55,60]),ud=pick([[30,30,40],[40,20,40],[30,40,30]]),pl=ri(40,48,2);
+  const a=[ri(8,12),ri(8,12),ri(6,10),ri(4,6)],dn=[100,100,105,60],sum=a.reduce((s,x,i)=>s+x*dn[i],0),zr=sum*1.2/1000,st=zr*n,zl=st*1.2,pw=zl/pl;
+  const N1=pick([40,50,60]),N2=pick([30,40]),P=pick([40,50,60]),K=pick([80,90,100]),mN=(N1+N2)/34*100,mP=P/46*100,mK=K/60*100;
+  const G=["trawa pastewna","roślina bobowata drobnonasienna","roślina bobowata grubonasienna"],nm=["Życica wielokwiatowa","Koniczyna inkarnatka","Wyka ozima"];
+  return{intro:`<p>Gospodarstwo utrzymuje <b>${n} krów mlecznych</b> żywionych w systemie TMR. Na <b>${pp} ha</b> po pszenicy ozimej planuje się uprawę mieszanki gorzowskiej na kiszonkę. Plon zielonki z dwóch pokosów wynosi <b>${pl} t/ha</b>.</p>`,
+  parts:[
+  {t:"Składniki mieszanki i ich grupy użytkowe",text:`<p>Przypisz każdy składnik mieszanki gorzowskiej do grupy użytkowej.</p>`,fields:nm.map((x,i)=>({l:x,c:G[i],o:G})),steps:nm.map((x,i)=>`${x}: <b>${G[i]}</b>`)},
+  {t:"Norma wysiewu składników",text:`<p>Norma wysiewu mieszanki wynosi ${nw} kg/ha. Udział składników: życica ${ud[0]}%, koniczyna inkarnatka ${ud[1]}%, wyka ozima ${ud[2]}%.</p>`,
+   fields:nm.map((x,i)=>({l:x+" na 1 ha",u:"kg",v:nw*ud[i]/100,d:1})).concat(nm.map((x,i)=>({l:x+" na "+pp+" ha",u:"kg",v:nw*ud[i]/100*pp,d:0}))),
+   steps:[nm.map((x,i)=>`<code>${nw} × ${ud[i]}% = ${f(nw*ud[i]/100,1)} kg</code>`).join(", "),`Razy ${pp} ha: `+nm.map((x,i)=>`<code>${f(nw*ud[i]/100*pp,0)} kg</code>`).join(", ")]},
+  {t:"Roczne zapotrzebowanie na kiszonkę dla 1 krowy",text:`<div class="scroll"><table><tr><th>Okres</th><th class="n">Dni</th><th class="n">Dawka dzienna [kg]</th></tr><tr><td>Początek laktacji</td><td class="n">100</td><td class="n">${a[0]}</td></tr><tr><td>Środek laktacji</td><td class="n">100</td><td class="n">${a[1]}</td></tr><tr><td>Koniec laktacji</td><td class="n">105</td><td class="n">${a[2]}</td></tr><tr><td>Zasuszenie</td><td class="n">60</td><td class="n">${a[3]}</td></tr></table></div><p>Do sumy dolicz rezerwę 20%.</p>`,
+   fields:[{l:"Zapotrzebowanie roczne bez rezerwy",u:"kg",v:sum,d:0},{l:"Zapotrzebowanie z rezerwą",u:"t",v:zr,d:2}],
+   steps:[`<code>${a.map((x,i)=>dn[i]+" × "+x).join(" + ")} = ${f(sum,0)} kg</code>`,`<code>${f(sum,0)} × 1,2 = ${f(zr,2)} t</code>`]},
+  {t:"Powierzchnia paszowa",text:`<p>Aby otrzymać 1 t kiszonki, trzeba zebrać 1,2 t zielonki. Oceń, czy zaplanowane ${pp} ha wystarczy.</p>`,
+   fields:[{l:"Kiszonka dla całego stada",u:"t",v:st,d:1},{l:"Potrzebna zielonka",u:"t",v:zl,d:1},{l:"Potrzebna powierzchnia",u:"ha",v:pw,d:1},{l:`Zaplanowane ${pp} ha wystarczy?`,c:tn(pp>=pw)}],
+   steps:[`<code>${f(zr,2)} × ${n} = ${f(st,1)} t</code>`,`<code>${f(st,1)} × 1,2 = ${f(zl,1)} t</code>`,`<code>${f(zl,1)} ÷ ${pl} = ${f(pw,1)} ha</code>, czyli ${tn(pp>=pw)}`]},
+  {t:"Nawożenie mineralne",text:`<p>Plan na 1 ha: azot ${N1} kg wiosną i ${N2} kg po pierwszym pokosie, P₂O₅ ${P} kg, K₂O ${K} kg. Nawozy: saletra amonowa (34% N), superfosfat potrójny (46% P₂O₅), sól potasowa (60% K₂O).</p>`,
+   fields:[{l:"Azot razem",u:"kg N/ha",v:N1+N2,d:0},{l:"Saletra amonowa na 1 ha",u:"kg",v:mN,d:0},{l:"Superfosfat na 1 ha",u:"kg",v:mP,d:0},{l:"Sól potasowa na 1 ha",u:"kg",v:mK,d:0},{l:"Saletra na całą powierzchnię",u:"t",v:mN*pp/1000,d:2},{l:"Superfosfat na całą powierzchnię",u:"t",v:mP*pp/1000,d:2},{l:"Sól potasowa na całą powierzchnię",u:"t",v:mK*pp/1000,d:2}],
+   steps:[`<code>${N1} + ${N2} = ${N1+N2} kg N</code>`,`<code>${N1+N2} ÷ 34 × 100 = ${f(mN,0)}</code>, <code>${P} ÷ 46 × 100 = ${f(mP,0)}</code>, <code>${K} ÷ 60 × 100 = ${f(mK,0)} kg/ha</code>`,`Razy ${pp} ha: <code>${f(mN*pp/1000,2)} t</code>, <code>${f(mP*pp/1000,2)} t</code>, <code>${f(mK*pp/1000,2)} t</code>`]},
+  {t:"Harmonogram uprawy i produkcji kiszonki",text:`<p>Ustaw prace w kolejności wykonania.</p>`,ord:hs("Mieszanka gorzowska na kiszonkę")}]};}}
+];
 function checkNum(fld,raw){const x=parseFloat(String(raw).replace(/\s/g,"").replace(",","."));if(isNaN(x))return false;const tol=fld.x?0.001:Math.max(Math.abs(fld.v)*0.015,0.06);return Math.abs(x-fld.v)<=tol;}
 
 /* ---------- APLIKACJA ---------- */
-if(typeof document==="undefined"){module.exports={U,UW,Q,F,H,GEN,checkNum};}
+if(typeof document==="undefined"){module.exports={U,UW,Q,F,H,GEN,SC,checkNum};}
 else{(function(){
 const app=document.getElementById("app");
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-let S={q:{},ex:[],fc:{},pr:[0,0]};
+let S={q:{},ex:[],px:[],fc:{},pr:[0,0]};
 try{const r=localStorage.getItem("rol10-trener");if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
 const save=()=>{try{localStorage.setItem("rol10-trener",JSON.stringify(S));}catch(e){}};
 const ABC="ABCD";
+const fieldHtml=(x,id)=>`<label class="field" for="${id}"><span>${x.l}</span><span class="in">${x.c?`<select id="${id}"><option value="">wybierz</option>${(x.o||["TAK","NIE"]).map(o=>`<option>${o}</option>`).join("")}</select>`:`<input id="${id}" inputmode="decimal" autocomplete="off"><span class="muted">${x.u}</span>`}</span><small id="${id}s"></small></label>`;
+const grade=(x,id)=>{const el=document.getElementById(id),good=x.c?el.value===x.c:checkNum(x,el.value);el.disabled=!!x.lock;el.closest(".field").className="field "+(good?"ok":"no");document.getElementById(id+"s").textContent=good?"Dobrze":`Poprawnie: ${x.c||f(x.v,x.d)+" "+x.u}`;return good;};
 let timer=null;
 const ustat=u=>{let all=0,ok=0;Q.forEach((q,i)=>{if(q[0]==u){all++;if(S.q[i]&&S.q[i][1])ok++;}});return[ok,all];};
 const optHtml=(o,i,cls="",dis=false)=>`<button class="opt ${cls}" data-o="${o}" ${dis?"disabled":""}><span class="k">${ABC[i]}</span><span>${o}</span></button>`;
@@ -443,12 +551,13 @@ function vStart(){
   <div class="grid"><div class="fact"><b>Część pisemna</b><span>40 zadań testowych, 60 minut, zdajesz od 20 punktów (50%)</span></div>
   <div class="fact"><b>Część praktyczna</b><span>180 minut, wypełniasz tabele w arkuszu, zdajesz od 75% punktów</span></div>
   <div class="fact"><b>Twój postęp</b><span><span class="num">${done} z ${tot}</span> pytań opanowanych${last?`, ostatni egzamin próbny <span class="num">${last.s}/40</span>`:""}</span></div></div>
-  <div class="row"><a class="btn pri" href="#test">Ćwicz pytania</a><a class="btn" href="#egzamin">Egzamin próbny</a><a class="btn" href="#praktyka">Zadania obliczeniowe</a></div></section>
+  <div class="row"><a class="btn pri" href="#test">Ćwicz pytania</a><a class="btn" href="#egzamin">Egzamin pisemny</a><a class="btn" href="#praktyczny">Egzamin praktyczny</a></div></section>
   <section class="card"><h2>Opanowanie jednostek</h2><p class="muted small">Pytanie liczy się jako opanowane, gdy ostatnia odpowiedź na nie była poprawna.</p>
   <div class="prog">${Object.keys(U).map(u=>{const[a,b]=ustat(u);return`<span>ROL.10.${u} ${U[u]}</span><span class="track"><i style="width:${b?a/b*100:0}%"></i></span><span class="num">${a}/${b}</span>`;}).join("")}</div></section>
   <section class="card"><h2>Co znajdziesz w aplikacji</h2><div class="grid">
   <div class="fact"><b>Pytania</b><span>${tot} zadań testowych z wyjaśnieniami, z wyborem jednostki i powtórką nieopanowanych</span></div>
-  <div class="fact"><b>Egzamin próbny</b><span>Losowe 40 pytań w proporcjach jednostek, z zegarem na 60 minut</span></div>
+  <div class="fact"><b>Egzamin pisemny</b><span>Losowe 40 pytań w proporcjach jednostek, z zegarem na 60 minut</span></div>
+  <div class="fact"><b>Egzamin praktyczny</b><span>${SC.length} pełne arkusze po sześć rezultatów, 180 minut, próg 75%</span></div>
   <div class="fact"><b>Obliczenia</b><span>${GEN.length} typów zadań z losowymi danymi i rozwiązaniem krok po kroku</span></div>
   <div class="fact"><b>Harmonogramy</b><span>Układanie kolejności zabiegów w technologii uprawy ${H.length} roślin</span></div>
   <div class="fact"><b>Fiszki</b><span>${F.length} wzorów, norm i terminów do zapamiętania</span></div></div></section>`;
@@ -524,13 +633,12 @@ function newTask(){const g=P.g?GEN.find(x=>x.id===P.g):pick(GEN);P.task=Object.a
 function drawTask(){
   const t=P.task,tc=document.getElementById("tc"),pc=S.pr[1]?Math.round(S.pr[0]/S.pr[1]*100):0;
   document.getElementById("sc").textContent=S.pr[1]?`${S.pr[0]}/${S.pr[1]} pól poprawnie (${pc}%, próg egzaminu 75%)`:"jeszcze brak odpowiedzi";
-  tc.innerHTML=`<span class="tag">${t.n}</span><div class="task">${t.text}</div><form id="tf"><div class="fields">${t.fields.map((x,i)=>`<label class="field" for="fl${i}"><span>${x.l}</span><span class="in">${x.c?`<select id="fl${i}"><option value="">wybierz</option><option>TAK</option><option>NIE</option></select>`:`<input id="fl${i}" inputmode="decimal" autocomplete="off"><span class="muted">${x.u}</span>`}</span><small id="fs${i}"></small></label>`).join("")}</div>
+  tc.innerHTML=`<span class="tag">${t.n}</span><div class="task">${t.text}</div><form id="tf"><div class="fields">${t.fields.map((x,i)=>fieldHtml(x,"fl"+i)).join("")}</div>
   <div class="row" style="margin-top:14px"><button class="btn pri" type="submit">Sprawdź</button><button class="btn" type="button" id="nt">Nowe zadanie</button><button class="btn" type="button" id="rs">Wyzeruj wynik sesji</button></div></form><div id="sol"></div>`;
   document.getElementById("nt").onclick=newTask;
   document.getElementById("rs").onclick=()=>{S.pr=[0,0];save();drawTask();};
   document.getElementById("tf").onsubmit=e=>{e.preventDefault();let ok=0;
-    t.fields.forEach((x,i)=>{const el=document.getElementById("fl"+i),good=x.c?el.value===x.c:checkNum(x,el.value);if(good)ok++;
-      el.closest(".field").className="field "+(good?"ok":"no");document.getElementById("fs"+i).textContent=good?"Dobrze":`Poprawnie: ${x.c||f(x.v,x.d)+" "+x.u}`;});
+    t.fields.forEach((x,i)=>{if(grade(x,"fl"+i))ok++;});
     if(!t.chk){S.pr=[S.pr[0]+ok,S.pr[1]+t.fields.length];save();t.chk=true;}
     document.getElementById("sol").innerHTML=`<h3 style="margin:6px 0 10px">Rozwiązanie krok po kroku</h3><ol class="steps">${t.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
     const pc2=Math.round(S.pr[0]/S.pr[1]*100);document.getElementById("sc").textContent=`${S.pr[0]}/${S.pr[1]} pól poprawnie (${pc2}%, próg egzaminu 75%)`;};
@@ -583,10 +691,58 @@ function vZrod(){
   </ul>
   <p class="note">Normy w zadaniach obliczeniowych, na przykład wymiary stanowisk, wykorzystanie składników z obornika czy rezerwy pasz, są danymi do ćwiczenia rachunków. Na egzaminie zawsze korzystaj z wartości podanych w arkuszu, a przepisy sprawdzaj w aktualnych aktach prawnych.</p>
   <div class="row"><button class="btn" id="wipe">Usuń zapisany postęp</button><span class="muted small" id="wm"></span></div></section>`;
-  document.getElementById("wipe").onclick=()=>{S={q:{},ex:[],fc:{},pr:[0,0]};save();document.getElementById("wm").textContent="Postęp usunięty z tej przeglądarki.";};
+  document.getElementById("wipe").onclick=()=>{S={q:{},ex:[],px:[],fc:{},pr:[0,0]};save();document.getElementById("wm").textContent="Postęp usunięty z tej przeglądarki.";};
 }
 
-const R={start:vStart,test:vTest,egzamin:vExam,praktyka:vPrak,harmonogram:vHarm,fiszki:vFisz,zrodla:vZrod};
+
+/* EGZAMIN PRAKTYCZNY */
+let X=null;
+const REAL=[["Czerwiec 2026","","2026-czerwiec"],["Styczeń 2026","Tuczniki, kukurydza na CCM, nadwyżka bezpośrednia i dochód","2026-styczen"],["Czerwiec 2025","Rzepak ozimy po jęczmieniu: nawożenie, ochrona, harmonogram, koszty","2025-czerwiec"],["Styczeń 2025","","2025-styczen"],["Czerwiec 2024","Krowy mleczne: dawka pokarmowa, preliminarz pasz, dobrostan, jakość mleka","2024-czerwiec"],["Styczeń 2024","Mieszanka gorzowska na kiszonkę dla stada mlecznego","2024-styczen"],["Czerwiec 2023","Kukurydza i kiszonka CCM","2023-czerwiec"],["Styczeń 2023","Kury nioski i pszenica ozima: bilans pasz, zmianowanie, środki ochrony roślin","2023-styczen"],["Czerwiec 2022","","2022-czerwiec"],["Czerwiec 2021","","2021-czerwiec"],["Styczeń 2021","","2021-styczen"]];
+function vPx(){
+  if(X&&!X.done)return pxRun();
+  const hist=S.px.slice(-5).reverse();
+  app.innerHTML=`<section class="card"><h2>Egzamin próbny, część praktyczna</h2><p class="lead">Arkusz ma układ prawdziwego zadania: opis gospodarstwa i sześć rezultatów do wypełnienia, czyli tabele z obliczeniami, ocenami i harmonogramem. Masz 180 minut, zdajesz od 75% punktów. Dane liczbowe są losowane, więc każdy arkusz można rozwiązywać wielokrotnie.</p>
+  <div class="grid">${SC.map(s=>`<div class="fact"><b>${s.n}</b><button class="btn pri" data-sc="${s.id}">Rozpocznij ten arkusz</button></div>`).join("")}</div>
+  <div class="row"><button class="btn" data-sc="">Wylosuj arkusz</button></div>
+  <p class="note">Punkt dostajesz za każde poprawnie wypełnione pole i za każdy zabieg na właściwym miejscu harmonogramu. Egzaminator uznaje też wyniki wynikające z własnych wcześniejszych obliczeń zdającego. Ta aplikacja tego nie robi, więc błąd na początku obniża wynik dalszych pól.</p>
+  ${hist.length?`<h3>Ostatnie podejścia</h3><div class="scroll"><table><tr><th>Data</th><th>Arkusz</th><th class="n">Wynik</th><th>Ocena</th></tr>${hist.map(h=>`<tr><td>${h.d}</td><td>${h.n}</td><td class="n">${h.p}%</td><td><span class="pill ${h.p>=75?"ok":"no"}">${h.p>=75?"zdany":"niezdany"}</span></td></tr>`).join("")}</table></div>`:""}</section>
+  <section class="card"><h2>Prawdziwe arkusze z poprzednich sesji</h2><p class="muted small">Arkusze i zasady oceniania CKE w serwisie arkusze.pl. Tematy podaję tam, gdzie je sprawdziłem.</p>
+  <div class="scroll"><table><tr><th>Sesja</th><th>Temat zadania praktycznego</th><th>Arkusz</th></tr>${REAL.map(r=>`<tr><td>${r[0]}</td><td>${r[1]||'<span class="muted">nie sprawdzono</span>'}</td><td><a href="https://arkusze.pl/egzamin-zawodowy-rol-10-${r[2]}/">otwórz</a></td></tr>`).join("")}</table></div>
+  <p class="small">Zobacz też <a href="https://www.testy.egzaminzawodowy.info/kwalifikacja-rol10-arkusze">arkusze ROL.10 w serwisie egzaminzawodowy.info</a> oraz <a href="https://egzaminy.gov.pl/cke/materialy-egzaminacyjne/egzamin-zawodowy">oficjalną wyszukiwarkę arkuszy CKE</a>.</p></section>`;
+  app.onclick=e=>{const b=e.target.closest("[data-sc]");if(!b)return;const s=b.dataset.sc?SC.find(x=>x.id===b.dataset.sc):pick(SC);
+    X=Object.assign({n:s.n,end:Date.now()+180*60e3,done:false},s.make());X.parts.forEach(p=>{if(p.ord)p.cur=sh(p.ord);});pxRun();};
+}
+function drawOrd(pi){
+  const p=X.parts[pi],el=document.getElementById("po"+pi);
+  el.innerHTML=p.cur.map((s,i)=>`<li class="${X.done?(s===p.ord[i]?"ok":"no"):""}"><span class="num">${i+1}.</span><span class="t">${s}</span>${X.done?"":`<span class="mv"><button type="button" data-pi="${pi}" data-i="${i}" data-m="-1" aria-label="Przesuń w górę" ${i===0?"disabled":""}>▲</button><button type="button" data-pi="${pi}" data-i="${i}" data-m="1" aria-label="Przesuń w dół" ${i===p.cur.length-1?"disabled":""}>▼</button></span>`}</li>`).join("");
+}
+function pxRun(){
+  app.innerHTML=`<div class="sticky"><span>Pozostało <span class="timer" id="tm"></span></span><span class="muted small">${X.n}</span><button class="btn pri" id="fin">Zakończ i oceń</button></div><div id="res"></div>
+  <section class="card"><span class="tag">Zadanie egzaminacyjne</span><h2>${X.n}</h2><div class="task">${X.intro}</div></section>
+  ${X.parts.map((p,pi)=>`<section class="card"><span class="tag">Rezultat ${pi+1}</span><h3>${p.t}</h3><div class="task">${p.text}</div>${p.ord?`<ol class="ord" id="po${pi}"></ol>`:`<div class="fields">${p.fields.map((x,i)=>fieldHtml(x,"p"+pi+"f"+i)).join("")}</div>`}<div id="ps${pi}"></div></section>`).join("")}
+  <div class="row"><button class="btn pri" id="fin2">Zakończ i oceń</button><button class="btn" id="quit">Porzuć arkusz</button></div>`;
+  X.parts.forEach((p,pi)=>{if(p.ord)drawOrd(pi);});
+  app.onclick=e=>{const b=e.target.closest("[data-m]");if(!b||X.done)return;const p=X.parts[+b.dataset.pi],i=+b.dataset.i,j=i+ +b.dataset.m;[p.cur[i],p.cur[j]]=[p.cur[j],p.cur[i]];drawOrd(+b.dataset.pi);};
+  const tick=()=>{const s=Math.max(0,Math.round((X.end-Date.now())/1000)),el=document.getElementById("tm");if(el)el.textContent=`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;if(s<=0)pxEnd();};
+  clearInterval(timer);timer=setInterval(tick,1000);tick();
+  document.getElementById("fin").onclick=document.getElementById("fin2").onclick=pxEnd;
+  document.getElementById("quit").onclick=()=>{clearInterval(timer);X=null;vPx();window.scrollTo(0,0);};
+}
+function pxEnd(){
+  if(!X||X.done)return;clearInterval(timer);X.done=true;let ok=0,all=0;const rows=[];
+  X.parts.forEach((p,pi)=>{let a=0,b=0;
+    if(p.ord){b=p.ord.length;a=p.cur.filter((s,i)=>s===p.ord[i]).length;drawOrd(pi);document.getElementById("ps"+pi).innerHTML=`<h3 style="margin:6px 0 10px">Poprawna kolejność</h3><ol class="steps">${p.ord.map(s=>`<li>${s}</li>`).join("")}</ol>`;}
+    else{b=p.fields.length;p.fields.forEach((x,i)=>{x.lock=1;if(grade(x,"p"+pi+"f"+i))a++;});document.getElementById("ps"+pi).innerHTML=`<h3 style="margin:6px 0 10px">Rozwiązanie</h3><ol class="steps">${p.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;}
+    ok+=a;all+=b;rows.push([p.t,a,b]);});
+  const pc=Math.round(ok/all*100);S.px.push({d:new Date().toLocaleDateString("pl-PL"),n:X.n,p:pc});S.px=S.px.slice(-20);save();
+  document.querySelector(".sticky").remove();document.getElementById("fin2").parentElement.remove();
+  document.getElementById("res").innerHTML=`<section class="card"><h2>Wynik: <span class="num">${ok}/${all}</span> punktów, <span class="num">${pc}%</span> <span class="pill ${pc>=75?"ok":"no"}">${pc>=75?"zdany":"niezdany"}</span></h2><p class="muted">Próg zaliczenia części praktycznej to 75%.</p>
+  <div class="prog">${rows.map((r,i)=>`<span>R.${i+1} ${r[0]}</span><span class="track"><i style="width:${r[1]/r[2]*100}%"></i></span><span class="num">${r[1]}/${r[2]}</span>`).join("")}</div>
+  <div class="row"><button class="btn pri" id="pxn">Nowy arkusz</button><a class="btn" href="#praktyka">Ćwicz pojedyncze obliczenia</a></div></section>`;
+  document.getElementById("pxn").onclick=()=>{X=null;vPx();window.scrollTo(0,0);};window.scrollTo(0,0);
+}
+
+const R={start:vStart,test:vTest,egzamin:vExam,praktyczny:vPx,praktyka:vPrak,harmonogram:vHarm,fiszki:vFisz,zrodla:vZrod};
 function route(){
   const h=(location.hash||"#start").slice(1),v=R[h]?h:"start";
   clearInterval(timer);app.onclick=null;
