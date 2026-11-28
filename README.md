@@ -2,7 +2,7 @@
 
 Aplikacja do nauki do egzaminu zawodowego z kwalifikacji **ROL.10 Organizacja i nadzorowanie produkcji rolniczej** (technik rolnik 314207, Formuła 2019).
 
-Cała aplikacja to jeden plik `index.html`. Działa w przeglądarce, bez instalacji i bez serwera.
+Aplikacja to plik `index.html`. Działa w przeglądarce, bez instalacji i bez serwera. Pliki `manifest.json`, `sw.js` i ikony pozwalają dodatkowo zainstalować ją na telefonie lub komputerze i używać bez internetu.
 
 ## Co zawiera
 
@@ -18,6 +18,16 @@ Postęp zapisuje się lokalnie w przeglądarce ucznia.
 ## Uruchomienie
 
 Otwórz `index.html` w przeglądarce albo włącz GitHub Pages (Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`).
+
+## Instalacja na telefonie i komputerze
+
+Adres trenera: https://berechowskab-sketch.github.io/Trener-Rol-10/
+
+- **Android (Chrome)**: otwórz adres i wybierz „Zainstaluj aplikację” w nagłówku strony albo w menu ⋮ „Dodaj do ekranu głównego”.
+- **iPhone i iPad (Safari)**: otwórz adres, dotknij „Udostępnij”, a potem „Do ekranu początkowego”.
+- **Komputer (Chrome, Edge)**: otwórz adres i kliknij „Zainstaluj aplikację” w nagłówku strony albo ikonę instalacji w pasku adresu.
+
+Po instalacji trener ma własną ikonę, otwiera się w osobnym oknie i działa bez internetu. Postęp zostaje na urządzeniu, na którym uczeń się uczy.
 
 ## Uwagi
 
