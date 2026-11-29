@@ -769,12 +769,12 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventLi
 (function(){const h=document.querySelector("header"),set=()=>document.documentElement.style.setProperty("--hh",(h.offsetHeight+4)+"px");set();window.addEventListener("resize",set);if(window.ResizeObserver)new ResizeObserver(set).observe(h);})();
 // Przycisk instalacji. Gdy przeglądarka pozwala, otwiera okno instalacji; gdy nie, pokazuje instrukcję dla tej przeglądarki.
 // W oknie zainstalowanej aplikacji przycisku nie ma. W karcie przeglądarki po instalacji zmienia się w „✓ Zainstalowano”.
-(function(){const b=document.getElementById("inst"),help=document.getElementById("instHelp"),KEY="rol10:installed";let ev=null;
+(function(){const b=document.getElementById("inst"),help=document.getElementById("instHelp"),KEY="rol10:installed:v2";let ev=null;
 const known=()=>{try{return localStorage.getItem(KEY)==="1";}catch(e){return false;}};
 const remember=v=>{try{if(v)localStorage.setItem(KEY,"1");else localStorage.removeItem(KEY);}catch(e){}};
-const MODES=["standalone","fullscreen","minimal-ui","window-controls-overlay"];
+const MODES=["standalone","fullscreen","window-controls-overlay"];
 const mq=m=>{try{return window.matchMedia("(display-mode: "+m+")");}catch(e){return null;}};
-const inApp=()=>navigator.standalone===true||MODES.some(m=>{const q=mq(m);return !!(q&&q.matches);})||(document.referrer||"").indexOf("android-app://")===0;
+const inApp=()=>navigator.standalone===true||MODES.some(m=>{const q=mq(m);return !!(q&&q.matches);});
 const done=()=>known()&&!ev;
 function paint(){
   if(inApp()){remember(true);b.hidden=true;help.hidden=true;return;}
