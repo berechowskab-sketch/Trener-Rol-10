@@ -23,6 +23,7 @@ Otwórz `index.html` w przeglądarce albo włącz GitHub Pages (Settings → Pag
 
 Adres trenera: https://berechowskab-sketch.github.io/Trener-Rol-10/
 
+- **Android (przeglądarka Samsung)**: otwórz adres, dotknij menu (trzy kreski), wybierz „Dodaj stronę do”, a potem „Ekran startowy”.
 - **Android (Chrome)**: otwórz adres i wybierz „Zainstaluj aplikację” w nagłówku strony albo w menu ⋮ „Dodaj do ekranu głównego”.
 - **iPhone i iPad (Safari)**: otwórz adres, dotknij „Udostępnij”, a potem „Do ekranu początkowego”.
 - **Komputer (Chrome, Edge)**: otwórz adres i kliknij „Zainstaluj aplikację” w nagłówku strony albo ikonę instalacji w pasku adresu.

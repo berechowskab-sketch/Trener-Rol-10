@@ -113,7 +113,7 @@ td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-
 @media (max-width:520px){h1{font-size:1.55rem}.card{padding:16px}.prog{grid-template-columns:1fr auto}.prog .track{grid-column:1/-1;order:3}}
 @media (prefers-reduced-motion:no-preference){.track i{transition:width .3s}}
 #inst{margin-left:auto;padding:6px 12px;font-size:.9rem}
-#instHelp{order:5;flex-basis:100%;font-size:.9rem;max-width:70ch}
+#instHelp{order:5;flex:0 0 100%;margin:0;font-size:.9rem;line-height:1.5}
 @media (max-width:520px){nav{order:2}#inst{order:1;padding:3px 10px;font-size:.85rem}}
 </style>
 </head>
@@ -767,19 +767,45 @@ window.addEventListener("hashchange",route);route();
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
 // Pasek z zegarem egzaminu przykleja się tuż pod nagłówkiem, niezależnie od jego wysokości.
 (function(){const h=document.querySelector("header"),set=()=>document.documentElement.style.setProperty("--hh",(h.offsetHeight+4)+"px");set();window.addEventListener("resize",set);if(window.ResizeObserver)new ResizeObserver(set).observe(h);})();
-// Przycisk jest widoczny zawsze. Gdy przeglądarka pozwala, otwiera okno instalacji; gdy nie, pokazuje instrukcję.
-(function(){const b=document.getElementById("inst"),help=document.getElementById("instHelp");let ev=null;
-if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){b.hidden=true;return;}
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;});
-window.addEventListener("appinstalled",()=>{b.hidden=true;help.hidden=true;});
+// Przycisk instalacji. Gdy przeglądarka pozwala, otwiera okno instalacji; gdy nie, pokazuje instrukcję dla tej przeglądarki.
+// W oknie zainstalowanej aplikacji przycisku nie ma. W karcie przeglądarki po instalacji zmienia się w „✓ Zainstalowano”.
+(function(){const b=document.getElementById("inst"),help=document.getElementById("instHelp"),KEY="rol10:installed";let ev=null;
+const known=()=>{try{return localStorage.getItem(KEY)==="1";}catch(e){return false;}};
+const remember=v=>{try{if(v)localStorage.setItem(KEY,"1");else localStorage.removeItem(KEY);}catch(e){}};
+const MODES=["standalone","fullscreen","minimal-ui","window-controls-overlay"];
+const mq=m=>{try{return window.matchMedia("(display-mode: "+m+")");}catch(e){return null;}};
+const inApp=()=>navigator.standalone===true||MODES.some(m=>{const q=mq(m);return !!(q&&q.matches);})||(document.referrer||"").indexOf("android-app://")===0;
+const done=()=>known()&&!ev;
+function paint(){
+  if(inApp()){remember(true);b.hidden=true;help.hidden=true;return;}
+  b.hidden=false;b.classList.toggle("pri",!done());b.textContent=done()?"✓ Zainstalowano":"Zainstaluj aplikację";
+}
+function howTo(){
+  const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(location.protocol!=="https:")return "Instalacja działa tylko ze strony https://berechowskab-sketch.github.io/Trener-Rol-10/ — otwórz ten adres w przeglądarce.";
+  if(ios)return "iPhone i iPad: otwórz tę stronę w Safari, dotknij przycisku „Udostępnij” (kwadrat ze strzałką w górę), a potem wybierz „Do ekranu początkowego”.";
+  if(/SamsungBrowser/.test(ua))return "Przeglądarka Samsung: dotknij menu (trzy kreski w dolnym rogu ekranu), wybierz „Dodaj stronę do”, a potem „Ekran startowy”. Jeśli obok adresu strony widać strzałkę w dół, możesz też dotknąć jej.";
+  if(/Android/.test(ua))return "Otwórz menu przeglądarki (trzy kropki w rogu ekranu) i wybierz „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”.";
+  return "Kliknij ikonę instalacji po prawej stronie paska adresu albo otwórz menu przeglądarki i wybierz pozycję „Zainstaluj”. Działa to w Chrome i Edge.";
+}
+function show(t){help.textContent=t;help.hidden=false;}
+// przeglądarka proponuje instalację tylko wtedy, gdy trenera nie ma na urządzeniu — dawna informacja jest wtedy nieaktualna
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;remember(false);paint();});
+window.addEventListener("appinstalled",()=>{ev=null;remember(true);help.hidden=true;paint();});
 window.addEventListener("hashchange",()=>{help.hidden=true;});
-b.onclick=()=>{if(ev){ev.prompt();ev=null;return;}
-  const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);let t;
-  if(location.protocol!=="https:")t="Instalacja działa tylko ze strony https://berechowskab-sketch.github.io/Trener-Rol-10/ — otwórz ten adres w przeglądarce.";
-  else if(ios)t="iPhone i iPad: otwórz tę stronę w Safari, dotknij przycisku „Udostępnij” (kwadrat ze strzałką w górę), a potem wybierz „Do ekranu początkowego”.";
-  else if(/Android/.test(ua))t="Otwórz menu przeglądarki (trzy kropki w rogu ekranu) i wybierz „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”. Jeśli trener jest już zainstalowany, jego ikona jest wśród aplikacji w telefonie.";
-  else t="Kliknij ikonę instalacji po prawej stronie paska adresu albo otwórz menu przeglądarki i wybierz pozycję „Zainstaluj”. Działa to w Chrome i Edge.";
-  help.textContent=t;help.hidden=!help.hidden;};})();
+window.addEventListener("pageshow",paint);
+MODES.forEach(m=>{const q=mq(m);if(q&&q.addEventListener)q.addEventListener("change",paint);});
+// Chrome na Androidzie potrafi powiedzieć wprost, że trener jest już zainstalowany
+if(navigator.getInstalledRelatedApps){try{navigator.getInstalledRelatedApps().then(a=>{if(a&&a.length&&!ev){remember(true);paint();}}).catch(()=>{});}catch(e){}}
+b.onclick=()=>{
+  if(!help.hidden){help.hidden=true;return;}
+  if(done()){show("Trener jest już zainstalowany na tym urządzeniu — otwieraj go ikoną „ROL.10” z ekranu telefonu lub z listy aplikacji. Jeśli ikony nie ma: "+howTo());return;}
+  if(!ev){show("Ta przeglądarka nie otwiera teraz okna instalacji, ale trenera można dodać ręcznie. "+howTo()+" Jeśli trener jest już zainstalowany, jego ikona „ROL.10” jest wśród aplikacji.");return;}
+  const e=ev;ev=null;
+  try{e.prompt();if(e.userChoice&&e.userChoice.then)e.userChoice.then(c=>{if(c&&c.outcome==="accepted"){remember(true);paint();}else show("Instalacja anulowana. Możesz też dodać trenera ręcznie. "+howTo());}).catch(()=>{});}
+  catch(x){show(howTo());}
+};
+paint();})();
 </script>
 </body>
 </html>

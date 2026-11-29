@@ -8,6 +8,12 @@
   "display": "standalone",
   "background_color": "#f2f5ee",
   "theme_color": "#1f6b4a",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://berechowskab-sketch.github.io/Trener-Rol-10/manifest.json"
+    }
+  ],
   "icons": [
     {
       "src": "icon-192.png",
