@@ -789,6 +789,18 @@ function howTo(){
   return "Kliknij ikonę instalacji po prawej stronie paska adresu albo otwórz menu przeglądarki i wybierz pozycję „Zainstaluj”. Działa to w Chrome i Edge.";
 }
 function show(t){help.textContent=t;help.hidden=false;}
+// Link otwarty z poczty lub komunikatora trafia do okienka wbudowanego w tamtą aplikację, a tam Android nie pozwala instalować.
+// Przenosimy więc ucznia do Chrome; znacznik ?zchrome=1 mówi, że już tam jesteśmy (żeby nie krążyć w kółko).
+const ua=navigator.userAgent,android=/Android/.test(ua),webview=/; wv\)/.test(ua),otherBrowser=/SamsungBrowser|Firefox|OPR\/|EdgA\//.test(ua);
+const came=/[?&]zchrome=1/.test(location.search);
+if(came){try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}
+function toChrome(){
+  const path=location.host+location.pathname+"?zchrome=1",a=document.createElement("a");
+  a.href="intent://"+path+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://"+path)+";end";
+  a.id="toChrome";a.hidden=true;document.body.appendChild(a);a.click();a.remove();
+}
+const MANUAL="Dotknij trzech kropek w górnym rogu ekranu i wybierz „Otwórz w Chrome” (albo „Otwórz w przeglądarce”). Tam dotknij „Zainstaluj aplikację”.";
+if(came&&!inApp())setTimeout(()=>{if(ev)show("Jeszcze jeden krok: dotknij „Zainstaluj aplikację” u góry.");else if(!done())show("Jesteś w przeglądarce. Otwórz jej menu (trzy kropki w rogu ekranu) i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.");},2500);
 // przeglądarka proponuje instalację tylko wtedy, gdy trenera nie ma na urządzeniu — dawna informacja jest wtedy nieaktualna
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;remember(false);paint();});
 window.addEventListener("appinstalled",()=>{ev=null;remember(true);help.hidden=true;paint();});
@@ -798,8 +810,11 @@ MODES.forEach(m=>{const q=mq(m);if(q&&q.addEventListener)q.addEventListener("cha
 // Chrome na Androidzie potrafi powiedzieć wprost, że trener jest już zainstalowany
 if(navigator.getInstalledRelatedApps){try{navigator.getInstalledRelatedApps().then(a=>{if(a&&a.length&&!ev){remember(true);paint();}}).catch(()=>{});}catch(e){}}
 b.onclick=()=>{
-  if(!help.hidden){help.hidden=true;return;}
+  if(!help.hidden&&!ev){help.hidden=true;return;}
+  help.hidden=true;
   if(done()){show("Trener jest już zainstalowany na tym urządzeniu — otwieraj go ikoną „ROL.10” z ekranu telefonu lub z listy aplikacji. Jeśli ikony nie ma: "+howTo());return;}
+  if(!ev&&android&&location.protocol==="https:"&&webview){show("Ta strona jest otwarta wewnątrz innej aplikacji (np. poczty), a stąd nie da się instalować. "+MANUAL);return;}
+  if(!ev&&android&&location.protocol==="https:"&&!otherBrowser&&!came){show("Otwieram trenera w przeglądarce Chrome — tam dotknij jeszcze raz „Zainstaluj aplikację”. Jeśli nic się nie otworzyło: "+MANUAL);toChrome();return;}
   if(!ev){show("Ta przeglądarka nie otwiera teraz okna instalacji, ale trenera można dodać ręcznie. "+howTo()+" Jeśli trener jest już zainstalowany, jego ikona „ROL.10” jest wśród aplikacji.");return;}
   const e=ev;ev=null;
   try{e.prompt();if(e.userChoice&&e.userChoice.then)e.userChoice.then(c=>{if(c&&c.outcome==="accepted"){remember(true);paint();}else show("Instalacja anulowana. Możesz też dodać trenera ręcznie. "+howTo());}).catch(()=>{});}
